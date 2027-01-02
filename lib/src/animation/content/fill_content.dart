@@ -40,7 +40,8 @@ class FillContent implements DrawingContent, KeyPathElementContent {
   @override
   String? get name => _fill.name;
 
-  bool get hasColorFilter => _colorFilterAnimation != null;
+  bool get hasColorFilter =>
+      _colorFilterAnimation?.valueCallback?.isSet ?? false;
 
   FillContent(this.lottieDrawable, this.layer, this._fill) {
     if (_fill.color == null || _fill.opacity == null) {
