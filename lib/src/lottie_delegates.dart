@@ -108,6 +108,13 @@ class LottieDelegates {
   //   )
   // )
   /// ```
+  ///
+  /// A new callback repaints the animation and drops the frames that its
+  /// `RenderCache` stored, even if it returns the same image. A closure written
+  /// in a `build` method, like the one above, is new at each build. To keep the
+  /// frames while the images stay the same, give the same function each time,
+  /// e.g. a static method or a method of the `State`. To change an image, give
+  /// another callback: the animation doesn't know what the same one reads.
   final ui.Image? Function(LottieComposition, LottieImageAsset)? image;
 
   const LottieDelegates({
@@ -127,9 +134,16 @@ class LottieDelegates {
           textStyle == other.textStyle &&
           textDirection == other.textDirection &&
           textStyleForRange == other.textStyleForRange &&
-          values == other.values;
+          values == other.values &&
+          image == other.image;
 
   @override
-  int get hashCode =>
-      Object.hash(text, textStyle, textDirection, textStyleForRange, values);
+  int get hashCode => Object.hash(
+    text,
+    textStyle,
+    textDirection,
+    textStyleForRange,
+    values,
+    image,
+  );
 }
