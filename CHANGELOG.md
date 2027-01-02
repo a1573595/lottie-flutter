@@ -16,6 +16,7 @@
 - Fix `RenderCache.raster` crashing when an animation paints with non-finite, zero, or sub-pixel global bounds (e.g. a kept-alive `PageView` item moving off-screen or a zero-scale transform)
 - Fix the copies of a repeater being squashed together when its rotation has an anchor point: they now turn around it, like lottie-android and lottie-web
 - Fix an animation failing to load when a layer has no transform (`ks`), e.g. an unsupported video layer, or when its transform is `null`
+- Fix an animation failing to load, or a position or an anchor point moving toward (0, 0), when the end value (`e`) of a keyframe is `null`: like lottie-web, the keyframe now ends on the value of the next one
 - Fix an animation failing to load, or crashing when it is drawn, when a repeater has no transform (`tr`) or a `null` one, or when its transform has no start or end opacity (`so`, `eo`). A missing transform doesn't move the copies, and a missing opacity is 100%
 - Fix the shapes above a hidden repeater (`hd`) disappearing: like lottie-web, a hidden repeater now draws all its copies
 - Fix an animation failing to load when a property of a transform, e.g. the rotation of a layer or of a shape group, is `null` or has no value (its `k` is `null` or missing): it now has its default value

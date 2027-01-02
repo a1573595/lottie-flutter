@@ -88,7 +88,11 @@ class KeyframeParser {
         case 1:
           startValue = valueParser(reader);
         case 2:
-          endValue = valueParser(reader);
+          if (reader.peek() == Token.nullToken) {
+            reader.skipValue();
+          } else {
+            endValue = valueParser(reader);
+          }
         case 3:
           cp1 = JsonUtils.jsonToPoint(reader);
         case 4:
@@ -160,7 +164,11 @@ class KeyframeParser {
         case 1: // s
           startValue = valueParser(reader);
         case 2: // e
-          endValue = valueParser(reader);
+          if (reader.peek() == Token.nullToken) {
+            reader.skipValue();
+          } else {
+            endValue = valueParser(reader);
+          }
         case 3: // o
           if (reader.peek() == Token.beginObject) {
             reader.beginObject();
