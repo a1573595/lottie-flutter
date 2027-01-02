@@ -233,6 +233,11 @@ class ValueDelegate<T> {
     double? relative,
   }) => _double(keyPath, LottieProperty.strokeWidth, value, callback, relative);
 
+  /// Added to the tracking of the text, in place of the one of its animator.
+  ///
+  /// The callback receives the tracking of the animator as both
+  /// [LottieFrameInfo.startValue] and [LottieFrameInfo.endValue], or 0 without
+  /// an animator.
   static ValueDelegate<double> textTracking(
     List<String> keyPath, {
     double? value,

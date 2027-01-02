@@ -34,23 +34,21 @@ class TextLayer extends BaseLayer {
 
   BaseKeyframeAnimation<Color, Color>? _colorAnimation;
 
-  BaseKeyframeAnimation<Color, Color>? _colorCallbackAnimation;
+  ValueCallbackKeyframeAnimation<Color, Color>? _colorCallbackAnimation;
 
   BaseKeyframeAnimation<Color, Color>? _strokeColorAnimation;
 
-  BaseKeyframeAnimation<Color, Color>? _strokeColorCallbackAnimation;
+  ValueCallbackKeyframeAnimation<Color, Color>? _strokeColorCallbackAnimation;
 
   BaseKeyframeAnimation<double, double>? _strokeWidthAnimation;
 
-  BaseKeyframeAnimation<double, double>? _strokeWidthCallbackAnimation;
+  ValueCallbackKeyframeAnimation<double, double>? _strokeWidthCallbackAnimation;
 
   BaseKeyframeAnimation<double, double>? _trackingAnimation;
 
-  BaseKeyframeAnimation<double, double>? _trackingCallbackAnimation;
+  ValueCallbackKeyframeAnimation<double, double>? _trackingCallbackAnimation;
 
-  BaseKeyframeAnimation<double, double>? _textSizeAnimation;
-
-  BaseKeyframeAnimation<double, double>? _textSizeCallbackAnimation;
+  ValueCallbackKeyframeAnimation<double, double>? _textSizeCallbackAnimation;
 
   BaseKeyframeAnimation<int, int>? _opacityAnimation;
 
@@ -191,27 +189,26 @@ class TextLayer extends BaseLayer {
     int indexInDocument,
   ) {
     Color fillPaintColor;
-    if (_colorCallbackAnimation?.valueCallback?.isSet ?? false) {
-      // dynamic property takes priority
-      fillPaintColor = _colorCallbackAnimation!.value;
-    } else if (_colorAnimation != null &&
-        _isIndexInRangeSelection(indexInDocument)) {
+    if (_colorAnimation != null && _isIndexInRangeSelection(indexInDocument)) {
       fillPaintColor = _colorAnimation!.value;
     } else {
       // fall back to the document color
       fillPaintColor = documentData.color;
     }
+    fillPaintColor = _applyDelegate(_colorCallbackAnimation, fillPaintColor);
     _fillPaint.color = fillPaintColor.withValues(alpha: _fillPaint.color.a);
 
     Color strokePaintColor;
-    if (_strokeColorCallbackAnimation?.valueCallback?.isSet ?? false) {
-      strokePaintColor = _strokeColorCallbackAnimation!.value;
-    } else if (_strokeColorAnimation != null &&
+    if (_strokeColorAnimation != null &&
         _isIndexInRangeSelection(indexInDocument)) {
       strokePaintColor = _strokeColorAnimation!.value;
     } else {
       strokePaintColor = documentData.strokeColor;
     }
+    strokePaintColor = _applyDelegate(
+      _strokeColorCallbackAnimation,
+      strokePaintColor,
+    );
     _strokePaint.color = strokePaintColor.withValues(
       alpha: _strokePaint.color.a,
     );
@@ -225,14 +222,28 @@ class TextLayer extends BaseLayer {
     _fillPaint.setAlpha(alpha);
     _strokePaint.setAlpha(alpha);
 
-    if (_strokeWidthCallbackAnimation?.valueCallback?.isSet ?? false) {
-      _strokePaint.strokeWidth = _strokeWidthCallbackAnimation!.value;
-    } else if (_strokeWidthAnimation != null &&
+    double strokeWidth;
+    if (_strokeWidthAnimation != null &&
         _isIndexInRangeSelection(indexInDocument)) {
-      _strokePaint.strokeWidth = _strokeWidthAnimation!.value;
+      strokeWidth = _strokeWidthAnimation!.value;
     } else {
-      _strokePaint.strokeWidth = documentData.strokeWidth;
+      strokeWidth = documentData.strokeWidth;
     }
+    _strokePaint.strokeWidth = _applyDelegate(
+      _strokeWidthCallbackAnimation,
+      strokeWidth,
+    );
+  }
+
+  /// The value that the delegate of [animation] gives to a property that is
+  /// [fileValue] in the animation, or [fileValue] without a delegate.
+  T _applyDelegate<T extends Object>(
+    ValueCallbackKeyframeAnimation<T, T>? animation,
+    T fileValue,
+  ) {
+    if (animation == null) return fileValue;
+    animation.valueCallbackValue = fileValue;
+    return animation.value;
   }
 
   bool _isIndexInRangeSelection(int indexInDocument) {
@@ -331,14 +342,10 @@ class TextLayer extends BaseLayer {
     Canvas canvas,
     int parentAlpha,
   ) {
-    double textSize;
-    if (_textSizeCallbackAnimation?.valueCallback?.isSet ?? false) {
-      textSize = _textSizeCallbackAnimation!.value;
-    } else if (_textSizeAnimation != null) {
-      textSize = _textSizeAnimation!.value;
-    } else {
-      textSize = documentData.size;
-    }
+    var textSize = _applyDelegate(
+      _textSizeCallbackAnimation,
+      documentData.size,
+    );
     var fontScale = textSize / 100.0;
     var parentScale = parentMatrix.getScale();
 
@@ -346,11 +353,10 @@ class TextLayer extends BaseLayer {
 
     // Add tracking
     var tracking = documentData.tracking / 10;
-    if (_trackingCallbackAnimation?.valueCallback?.isSet ?? false) {
-      tracking += _trackingCallbackAnimation!.value;
-    } else if (_trackingAnimation != null) {
-      tracking += _trackingAnimation!.value;
-    }
+    tracking += _applyDelegate(
+      _trackingCallbackAnimation,
+      _trackingAnimation?.value ?? 0.0,
+    );
     var lines = _getWrappedLines(
       text,
       documentData,
@@ -441,23 +447,18 @@ class TextLayer extends BaseLayer {
     if (textDelegate != null) {
       text = textDelegate(text);
     }
-    double textSize;
-    if (_textSizeCallbackAnimation?.valueCallback?.isSet ?? false) {
-      textSize = _textSizeCallbackAnimation!.value;
-    } else if (_textSizeAnimation != null) {
-      textSize = _textSizeAnimation!.value;
-    } else {
-      textSize = documentData.size;
-    }
+    var textSize = _applyDelegate(
+      _textSizeCallbackAnimation,
+      documentData.size,
+    );
     textStyle = textStyle.copyWith(fontSize: textSize);
 
     // Calculate tracking
     var tracking = documentData.tracking / 10;
-    if (_trackingCallbackAnimation?.valueCallback?.isSet ?? false) {
-      tracking += _trackingCallbackAnimation!.value;
-    } else if (_trackingAnimation != null) {
-      tracking += _trackingAnimation!.value;
-    }
+    tracking += _applyDelegate(
+      _trackingCallbackAnimation,
+      _trackingAnimation?.value ?? 0.0,
+    );
     tracking = tracking * textSize / 100.0;
 
     var delegates = lottieDrawable.delegates;
