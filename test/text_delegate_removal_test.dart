@@ -70,13 +70,9 @@ final _documents = <(String, _Json)>[
         {'t': 0, 's': _document()},
         {
           't': 24,
-          's': _document(
-            text: 'BABA',
-            size: 28,
-            color: [1, 0, 1],
-            strokeWidth: 4,
-          ),
+          's': _document(size: 28, color: [1, 0, 1], strokeWidth: 4),
         },
+        {'t': 36, 's': _document(text: 'BABA')},
       ],
     ),
   ),
