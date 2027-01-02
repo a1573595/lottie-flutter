@@ -51,10 +51,13 @@ class _DocumentDataValueCallback extends LottieValueCallback<DocumentData> {
       frameInfo.interpolatedKeyframeProgress,
       frameInfo.overallProgress,
     );
-    var text = valueCallback.getValue(stringFrameInfo)!;
+    var text = valueCallback.getValue(stringFrameInfo);
     var baseDocumentData = frameInfo.interpolatedKeyframeProgress == 1
         ? frameInfo.endValue!
         : frameInfo.startValue!;
+    if (text == null) {
+      return baseDocumentData;
+    }
     return DocumentData(
       text: text,
       fontName: baseDocumentData.fontName,

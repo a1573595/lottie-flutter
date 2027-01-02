@@ -50,6 +50,15 @@ final _properties = [
     30,
     (progress) => 30 + 10 * progress,
   ),
+  // The characters of the test font all look the same: the texts need other
+  // lengths.
+  _Property<String>(
+    'text',
+    ValueDelegate.text,
+    'ABB',
+    'B',
+    (progress) => progress < 0.6 ? 'A' : 'BBA',
+  ),
 ];
 
 final _documents = <(String, _Json)>[
@@ -61,7 +70,12 @@ final _documents = <(String, _Json)>[
         {'t': 0, 's': _document()},
         {
           't': 24,
-          's': _document(size: 28, color: [1, 0, 1], strokeWidth: 4),
+          's': _document(
+            text: 'BABA',
+            size: 28,
+            color: [1, 0, 1],
+            strokeWidth: 4,
+          ),
         },
       ],
     ),
@@ -335,13 +349,14 @@ _Json _animated(List<num> from, List<num> to) => {
 };
 
 _Json _document({
+  String text = 'AB',
   double size = 20,
   List<num> color = const [0, 0, 1],
   double strokeWidth = 2,
 }) => {
   's': size,
   'f': 'Ahem',
-  't': 'AB',
+  't': text,
   'j': 0,
   'tr': 50,
   'lh': 24,
